@@ -1,11 +1,15 @@
 const supabase = require('../services/supabaseService');
 const path = require('path');
 
+// Everything a user may read about themselves. The password hash stays on the server.
+const PROFILE_COLUMNS =
+  'id, email, full_name, contact_info, education, experience, projects';
+
 exports.getProfile = async (req, res, next) => {
   try {
     const { data: user, error } = await supabase
       .from('users')
-      .select('id, email, full_name, contact_info, education, experience, projects')
+      .select(PROFILE_COLUMNS)
       .eq('id', req.user.id)
       .single();
 
@@ -103,7 +107,7 @@ exports.updateProfile = async (req, res, next) => {
         projects
       })
       .eq('id', req.user.id)
-      .select()
+      .select(PROFILE_COLUMNS)
       .single();
 
     if (error) throw error;

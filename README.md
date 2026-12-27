@@ -1,162 +1,59 @@
-
 # YourHR
 
-<div align="center">
+YourHR is a web app where a person builds a career profile in steps and keeps a resume with it. I built it with React, Express and Supabase.
 
-[![Visit Live Site](https://img.shields.io/badge/Visit_Live_Site-007bff?style=for-the-badge&logo=firefox-browser&logoColor=white)](https://yourhr-app.onrender.com)
+## What you can do
 
-</div>
+- Sign up through a five step form: basic details, education, experience, projects and skills.
+- Log in with email and password.
+- See your profile on a dashboard.
+- Edit your profile with the same step form.
+- Upload a resume (PDF, DOC or DOCX) and open it from the dashboard.
 
-YourHR is a comprehensive web application designed to streamline the management of resumes and professional profiles. With a multi-stage profile creation process, resume upload functionality, and secure user authentication, YourHR ensures users can present their credentials effectively and efficiently.
+## How it works
 
----
+- `frontend/` is a React app built with Vite. It uses Formik and Yup for the forms and Bootstrap for layout.
+- `backend/` is an Express API. It hashes passwords with bcrypt and issues a token (JWT) that lasts one day.
+- The browser stores the token and sends it with each profile request.
+- Supabase holds the data. Resume files go to Supabase Storage and are opened through a link that expires after 60 seconds.
 
-## 📋 Table of Contents
-- [✨ Features](#-features)
-- [🛠 Technology Stack](#-technology-stack)
-- [⚙️ Installation](#-installation)
-  - [Prerequisites](#prerequisites)
-  - [Steps](#steps)
-- [🔐 Environment Variables](#-environment-variables)
-- [🚀 Running the Project](#-running-the-project)
-- [🔧 Backend](#-backend)
-- [💻 Frontend](#-frontend)
-- [🤝 Contributing](#-contributing)
-- [📜 License](#-license)
+API routes: `POST /api/auth/signup`, `POST /api/auth/login`, `GET` and `PUT /api/user/profile`, `POST /api/user/upload-resume`.
 
----
+## Run it
 
-## ✨ Features
-- **🔒 User Authentication:** Secure sign-up, login, and session management with JWT tokens.
-- **📝 Multi-Stage Profile Creation:** Users can enter their personal, educational, professional, project, and skill details through a multi-stage form.
-- **📂 Resume Management:** Upload, view, and manage resumes with ease.
-- **👤 Profile Viewing:** View and edit profiles with all information neatly organized.
+You need Node.js and a Supabase project. The database setup is not in the repo, so create these yourself:
 
----
+- Table `users`: `id`, `email`, `password`, `full_name`, `contact_info`, `education`, `experience`, `projects`
+- Table `skills`: `id`, `user_id`, `skill`, `proficiency`
+- Table `resumes`: `id`, `user_id`, `file_name`, `file_path`
+- Storage bucket `resumes`
 
-## 🛠 Technology Stack
-- **Frontend:** React, Bootstrap, Formik, Yup, React Router
-- **Backend:** Node.js, Express.js, Supabase, JWT, Multer
-- **Database:** Supabase PostgreSQL database
-- **Storage:** Supabase Storage for resume uploads
-- **Authentication:** JWT for secure token-based authentication
-- **Form Validation:** Formik and Yup
+The database must generate each `id`. `contact_info`, `education`, `experience` and `projects` are JSON columns.
 
----
+Put these in `backend/.env`: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` (any long secret of your own) and, if you want, `PORT`.
 
-## ⚙️ Installation
+Put `VITE_API_URL` in `frontend/.env`. It is the address of the backend, ending in `/api`.
 
-### Prerequisites
-Ensure you have the following installed:
-- Node.js
-- npm (Node Package Manager)
-- Supabase account
-
-### Steps
-
-#### 1. Clone the Repository:
-```bash
-git clone https://github.com/yourusername/yourhr.git
-cd yourhr
-```
-
-#### 2. Backend Setup:
-Navigate to the backend directory and install dependencies:
 ```bash
 cd backend
 npm install
+npm start
 ```
 
-#### 3. Frontend Setup:
-Navigate to the frontend directory and install dependencies:
 ```bash
 cd frontend
 npm install
+npm run dev
 ```
 
----
+## What I would do next
 
-## 🔐 Environment Variables
+Fill in the edit form with the saved details, replace the old resume on upload, check the input on the server too, and add a database script.
 
-### Backend:
-Create a `.env` file in the `backend` directory and add the following:
-```bash
-PORT=5000
-SUPABASE_URL=<Your Supabase Project URL>
-SUPABASE_SERVICE_ROLE_KEY=<Your Supabase Service Role API Key>
-JWT_SECRET=<Your Supabase JWT Secret>
-```
+## Hosted copy
 
-### Frontend:
-Create a `.env` file in the `frontend` directory and add:
-```bash
-VITE_API_URL=http://localhost:5000/api
-```
+https://yourhr-app.onrender.com
 
----
+## License
 
-## 🚀 Running the Project
-
-### Backend: 
-Start the backend server:
-```bash
-cd backend
-npm start
-```
-
-### Frontend: 
-Start the frontend server:
-```bash
-cd frontend
-npm start
-```
-The application will be accessible at `http://localhost:3000`.
-
----
-
-## 🔧 Backend
-The backend is built using Node.js and Express.js, with Supabase handling the database and file storage.
-
-### API Endpoints
-- `/api/auth/signup`: User registration.
-- `/api/auth/login`: User login.
-- `/api/user/profile`: Get user profile.
-- `/api/user/upload-resume`: Upload user resume.
-
-### Middleware
-- **Auth Middleware:** Verifies JWT tokens for protected routes.
-- **Error Handling Middleware:** Handles errors uniformly across the application.
-
-### Services
-- **Supabase Service:** Manages interactions with Supabase for database queries and file storage.
-
-### Controllers
-- **Auth Controller:** Handles signup and login logic.
-- **User Controller:** Manages profile retrieval, updating, and resume uploading.
-
----
-
-## 💻 Frontend
-The frontend is built with React and utilizes React Router for navigation, Formik for form handling, and Bootstrap for styling.
-
-### Pages
-- **🏠 Home:** Landing page with options to sign up or log in.
-- **🔑 Login:** Login page for existing users.
-- **📝 Signup:** Multi-stage signup form for new users.
-- **📊 Dashboard:** User dashboard displaying profile information.
-- **👤 Profile:** Page for updating profile details and uploading resumes.
-
-### Components
-- **Header & Footer:** Common layout components.
-- **PrivateRoute:** Component that protects routes by ensuring the user is authenticated.
-- **MultiStageForm:** Handles the multi-step profile creation process.
-
----
-
-## 🤝 Contributing
-Contributions are welcome! Please fork the repository and create a pull request with your changes.
-
----
-
-## 📜 License
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for more information.
+MIT
